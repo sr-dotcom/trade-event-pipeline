@@ -3,7 +3,7 @@ so we test the two parts that do not need it: the connection options and the ing
 from pyspark.sql import functions as F
 
 from src.pipeline.bronze import to_bronze
-from src.pipeline.kafka_source import kafka_options
+from src.pipeline.kafka_source import kafka_options, kafka_options_service_credential
 
 CONN = "Endpoint=" "sb://example/;SharedAccessKeyName=x;SharedAccess" "Key=FAKEKEY"  # split: the leak scan must stay quiet
 
@@ -23,9 +23,9 @@ def test_options_log_in_with_the_connection_string():
 
 
 def test_options_read_from_the_start_and_fail_on_data_loss():
-    o = kafka_options("ns", "t", CONN)
-    assert o["startingOffsets"] == "earliest"
-    assert o["failOnDataLoss"] == "true"
+    for o in (kafka_options("ns", "t", CONN), kafka_options_service_credential("ns", "t", "my-credential")):
+        assert o["startingOffsets"] == "earliest"
+        assert o["failOnDataLoss"] == "true"
 
 
 def test_shaded_login_module_is_a_switch():
