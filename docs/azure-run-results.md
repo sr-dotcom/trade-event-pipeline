@@ -2,7 +2,7 @@
 
 This page records the full run: 50,000 fake events through Event Hubs, Bronze, Silver, current state and Gold on Databricks serverless compute. Date: 2026-11-05. The first small run is on [the probe page](azure-probe-results.md).
 
-The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generator wrote the known answer before the run. The output below was copied from the notebook. It holds no secret and no account identifier.
+The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generator wrote the known answer before the run. The results below were copied from the notebook and shortened. They hold no secret and no account identifier.
 
 ## What ran
 
@@ -16,7 +16,7 @@ The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generato
 
 | Check | Result | What it shows |
 |---|---|---|
-| R1 | PASS | Bronze read the first half from Kafka and wrote a checkpoint on storage. |
+| R1 | PASS, seen in the checkpoint | Bronze read the first half from Kafka and wrote a checkpoint on storage. It ended at offset 25,000. This page has no printed counts for R1. |
 | R2 | PASS (50,000 in, 48,630 Silver, 920 quarantine, 450 duplicates, 843 late, 34,380 trades, 32,311 active, 0 lost) | The second run read the second half. The counts equal the local run. |
 | R3 | PASS (50,000 rows, offsets 0 to 49,999, none twice, none missing) | Every Kafka offset is in Bronze once. |
 | R4 | PASS (10 of 10 lines) | Bronze, Silver, quarantine, duplicates and current state equal the known answer that the generator wrote, including the quarantine reasons and 0 current-state mismatches. The script does not read Gold. |
