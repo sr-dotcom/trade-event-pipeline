@@ -131,3 +131,9 @@ Every real failure: date, what happened, cause, fix.
 - What: the stop rule was 3 hours after the hub meter started (17:05). The hub was deleted at 21:57, after 4 hours 52 minutes. The causes were the two hung attempts of R2, and times that were guessed instead of read from the computer.
 - Fix: read the time from the computer. When a limit is crossed, run the teardown first.
 - Cost: measured on 2026-11-07 with Cost Management. Event Hubs cost about 0.8 USD for the probe and the full run together. Azure Databricks cost about 6.0 USD, more than any estimate before the run. The share of the two hung R2 attempts was not separated.
+
+## 2026-12-19 A Bronze test failed on GitHub's new machine (fixed)
+- What: `tests/test_bronze_crash.py` failed on GitHub with `DELTA_TABLE_NOT_FOUND`. It had passed on Windows and in the November runs.
+- Cause: the test needs its three files read in order, with the crash in the last one. Spark sorts the files by time stamp only. Files written in the same moment can have the same stamp, and then the folder listing decides. `ubuntu-latest` had moved from Ubuntu 24.04 to 26.04, and there the crash file came first.
+- Fix: `Lake.drop` in `tests/test_bronze_stream.py` gives every file its own time stamp. The pipeline code did not change.
+- Test: red first. With equal stamps and the crash file first in the listing, the test fails on Windows with the same error. With the fix it passes.
