@@ -1,7 +1,8 @@
 """Read the Event Hubs Capture archive (Avro). A rebuild from it must give the same tables as the file source.
 
-The fixture follows the Capture record layout. The field names and types match one real Capture file
-(see docs/azure-probe-results.md). The fixture is still synthetic: the map fields are empty and one file holds a few rows.
+The fixture follows the Capture record layout. The field names, and the types of the four fields that the pipeline reads,
+match one real Capture file (see docs/azure-probe-results.md). The fixture is still synthetic: the map fields are empty
+and one file holds a few rows.
 """
 
 import json
