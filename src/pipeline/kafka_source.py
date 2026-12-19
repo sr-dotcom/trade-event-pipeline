@@ -16,7 +16,7 @@ def kafka_options(namespace, topic, connection_string, shaded=True, max_offsets_
         "kafka.sasl.mechanism": "PLAIN",
         "kafka.sasl.jaas.config": jaas,
         "startingOffsets": "earliest",
-        "failOnDataLoss": "false",
+        "failOnDataLoss": "true",  # stop when events are gone before they were read
         **({"maxOffsetsPerTrigger": str(max_offsets_per_trigger)} if max_offsets_per_trigger else {}),
     }
 
@@ -30,7 +30,7 @@ def kafka_options_service_credential(namespace, topic, credential_name, port=909
         "subscribe": topic,
         "databricks.serviceCredential": credential_name,
         "startingOffsets": "earliest",
-        "failOnDataLoss": "false",
+        "failOnDataLoss": "true",
     }
 
 

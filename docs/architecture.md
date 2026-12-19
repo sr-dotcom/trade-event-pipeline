@@ -2,23 +2,23 @@
 
 This page explains how the pipeline is built and why. For commands, see the [guide](guide.md).
 
-![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state, Gold and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](images/architecture.png)
+![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state. Current state feeds the Gold report and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](images/architecture.png)
 
 How to read the picture:
 
-- Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. See [the run results](azure-run-results.md).
-- The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake.
+- Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. For Gold, PASS means that the run published three numbered versions and that the rebuild gave the same latest report. The numbers in Gold were not checked against an independent answer on Azure. See [the run results](azure-run-results.md).
+- The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake: Bronze on the columns that both sources have, Gold on its latest version.
 - The three cards under the diagram say what it proved, what it cost and what is not proven.
-- The animation in the [interactive walkthrough](index.html) shows the design. The numbers come from the real run, not from live data.
-- Small arrowheads on some vertical lines are half-hidden by the box edge. That is a drawing flaw, not a data flow.
+- The animation in the [interactive walkthrough](https://sr-dotcom.github.io/trade-event-pipeline/) shows the design. The numbers come from the real run, not from live data.
+- The arrow into the Compare script starts at Current state. The script also reads Bronze, Silver, Quarantine and Duplicates. It does not read Gold.
 
-To change the picture, edit `images/architecture.archify.json`. Then build the page with the Archify tool: `node bin/archify.mjs deliver dataflow docs/images/architecture.archify.json docs/index.html --quality showcase`. The PNG is a screenshot of the page.
+To change the picture, edit `images/architecture.archify.json`. Then build the page with the Archify tool: `node bin/archify.mjs deliver dataflow docs/images/architecture.archify.json docs/index.html --quality showcase`. Archify 2.16.0 made this page. The tool cannot set the page title or a link, so both are edits by hand in `docs/index.html`: the `<title>` line, and the link to this repository at the end of the `subtitle` line. Set them again after each build. The PNG is a screenshot of the page without its buttons.
 
 ## The idea
 
-A generator makes fake trade events and injects known faults: duplicates, late events, out-of-order events, bad records and conflicts. The generator also writes a **known answer** file. It lists how many records each table must hold.
+A generator makes fake trade events and injects known faults: duplicates, late events, out-of-order events, bad records and conflicts. The generator also writes a **known answer** file. It lists how many records each table must hold, and the expected state of each trade. It does not cover Gold.
 
-The pipeline runs. A separate script then compares the tables with the known answer files. The script does not use any count that the pipeline made about itself. This is the main check in this project. It is independent of the pipeline code, not of the generator, because the same generator makes the events and the known answer.
+The pipeline runs. A separate script then compares Bronze, Silver, quarantine, duplicates and current state with the known answer files. The script does not use any count that the pipeline made about itself. This is the main check in this project. It is independent of the pipeline code, not of the generator, because the same generator makes the events and the known answer. The script does not read Gold. `tests/test_gold.py` compares the Gold report with an independent calculation instead.
 
 ## Layers
 
@@ -64,12 +64,12 @@ Every Bronze row ends in exactly one of Silver, Quarantine or Duplicates. The co
 | Source | Status |
 |---|---|
 | A folder of NDJSON files | Used for the local run. Tested. |
-| Event Hubs through the Kafka endpoint | Sender and reader code, tested with fake stand-ins. In an Azure probe, 100 events were sent and read in a batch. No streaming read with a checkpoint yet. |
-| Event Hubs Capture archive (Avro) | Reader tested on a fake archive. In an Azure probe, one real file was read and its 100 rows matched the Kafka rows. No rebuild of the tables from a real archive yet. |
+| Event Hubs through the Kafka endpoint | Tested with fake stand-ins, then on Azure: 100 events in one batch (the probe), and 50,000 events as a stream with a checkpoint (the full run, R2 and R3). |
+| Event Hubs Capture archive (Avro) | Tested on a fake archive, then on Azure: one real file, whose 100 rows matched the Kafka rows (the probe), and a rebuild of all six tables from the archive of 50,000 events (the full run, R5). |
 
 ## Rebuild
 
-Locally, the raw event file is the archive. `src/pipeline/replay.py` deletes every table and the checkpoint, rebuilds from the raw file, and compares a fingerprint of each table before and after. All six tables must be the same. The rebuild also deletes the Gold version history and creates it again. On Azure, the Capture archive is meant to play the role of the raw file. That is not tested on a real archive.
+Locally, the raw event file is the archive. `src/pipeline/replay.py` deletes every table and the checkpoint, rebuilds from the raw file, and compares a fingerprint of each table before and after. All six tables must be the same. The rebuild also deletes the Gold version history and creates it again. On Azure, the Capture archive plays the role of the raw file. The full run built a second lake from it, and the six tables were the same (R5).
 
 ## Where each part lives
 

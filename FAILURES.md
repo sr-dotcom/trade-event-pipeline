@@ -111,7 +111,7 @@ Every real failure: date, what happened, cause, fix.
 ## 2026-11-05 Unity Catalog objects outlived the deleted workspace (workaround)
 - What: when the second workspace was created, the storage credential `sc-...` and the external location already existed from the first sitting.
 - Cause: Unity Catalog objects live in the regional metastore, not in the workspace. Deleting the resource group does not remove them.
-- Fix: the person deleted and recreated them. The teardown now deletes the external location and then the storage credential before the resource group.
+- Fix: they were deleted and created again by hand. `teardown.ps1` does not remove them. Delete the external location, then the storage credential, in the workspace before you run it.
 
 ## 2026-11-05 `awaitTermination()` never returned on serverless (fixed)
 - What: the second Bronze run (R2) ran for more than 23 minutes and never ended. A second attempt hung the same way. The notebook printed "Listener thread still active, was not able to reconnect". Bronze already held all 50,000 rows and no stream was active.
@@ -128,6 +128,12 @@ Every real failure: date, what happened, cause, fix.
 - Note: the first fix attempt failed with `WRITE_STREAM_NOT_ALLOWED`, because the notebook still had the old module in memory. A restart of the Python process fixed it.
 
 ## 2026-11-05 The sitting ran 1 hour 52 minutes past its time limit
-- What: the stop rule was 3 hours after the hub meter started (17:05). The hub was deleted at 21:57, after 4 hours 52 minutes. The cause was the two hung attempts of R2, and a wrong clock in my own messages: they gave guessed times, not times read from the computer.
-- Fix: read the clock with a command before every time statement. Teardown first when a limit is crossed.
-- Cost: measured on 2026-11-07 with Cost Management. Event Hubs cost about 0.8 USD for the probe and the full run together. Azure Databricks cost about 6.0 USD, more than any estimate we had. The share of the two hung R2 attempts was not separated.
+- What: the stop rule was 3 hours after the hub meter started (17:05). The hub was deleted at 21:57, after 4 hours 52 minutes. The causes were the two hung attempts of R2, and times that were guessed instead of read from the computer.
+- Fix: read the time from the computer. When a limit is crossed, run the teardown first.
+- Cost: measured on 2026-11-07 with Cost Management. Event Hubs cost about 0.8 USD for the probe and the full run together. Azure Databricks cost about 6.0 USD, more than any estimate before the run. The share of the two hung R2 attempts was not separated.
+
+## 2026-12-19 A Bronze test failed on GitHub's new machine (fixed)
+- What: `tests/test_bronze_crash.py` failed on GitHub with `DELTA_TABLE_NOT_FOUND`. It had passed on Windows and in the November runs.
+- Cause: the test needs its three files read in order, with the crash in the last one. Spark sorts the files by time stamp only. Files written in the same moment can have the same stamp, and then the folder listing decides. `ubuntu-latest` had moved from Ubuntu 24.04 to 26.04, and there the crash file came first.
+- Fix: `Lake.drop` in `tests/test_bronze_stream.py` gives every file its own time stamp. The pipeline code did not change.
+- Test: red first. With equal stamps and the crash file first in the listing, the test fails on Windows with the same error. With the fix it passes.

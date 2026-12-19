@@ -2,7 +2,7 @@
 
 This page records the full run: 50,000 fake events through Event Hubs, Bronze, Silver, current state and Gold on Databricks serverless compute. Date: 2026-11-05. The first small run is on [the probe page](azure-probe-results.md).
 
-The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generator wrote the known answer before the run. The output below was copied from the notebook. It holds no secret and no account identifier.
+The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generator wrote the known answer before the run. The results below were copied from the notebook and shortened. They hold no secret and no account identifier.
 
 ## What ran
 
@@ -16,10 +16,10 @@ The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generato
 
 | Check | Result | What it shows |
 |---|---|---|
-| R1 | PASS | Bronze read the first half from Kafka and wrote a checkpoint on storage. |
+| R1 | PASS, seen in the checkpoint | Bronze read the first half from Kafka and wrote a checkpoint on storage. It ended at offset 25,000. This page has no printed counts for R1. |
 | R2 | PASS (50,000 in, 48,630 Silver, 920 quarantine, 450 duplicates, 843 late, 34,380 trades, 32,311 active, 0 lost) | The second run read the second half. The counts equal the local run. |
 | R3 | PASS (50,000 rows, offsets 0 to 49,999, none twice, none missing) | Every Kafka offset is in Bronze once. |
-| R4 | PASS (10 of 10 lines) | The tables equal the known answer that the generator wrote, including the quarantine reasons and 0 current-state mismatches. |
+| R4 | PASS (10 of 10 lines) | Bronze, Silver, quarantine, duplicates and current state equal the known answer that the generator wrote, including the quarantine reasons and 0 current-state mismatches. The script does not read Gold. |
 | R5 | PASS (50,000 events in the archive, 6 of 6 tables the same) | A lake rebuilt from the Capture archive equals the Kafka lake. Bronze is compared on the columns both sources have. Gold is compared on its latest version. |
 
 The checkpoint on storage lists six micro-batches. Their end offsets on partition 0 are 10,000, 20,000, 25,000, 35,000, 45,000 and 50,000. This shows two things. The limit of 10,000 events per batch worked. The run after the pause started at 25,000, where the first run ended.
@@ -39,6 +39,7 @@ The first attempts failed in four places. [FAILURES.md](../FAILURES.md) has the 
 - A rebuild from the archive was run as one batch. A rebuild as a stream is not possible on serverless.
 - One partition holds all events. More than one partition is not tested.
 - Access control. A denied-access test was not run.
+- The Gold report against an independent calculation. `tests/test_gold.py` does that on a laptop and in GitHub Actions.
 
 ## What it cost
 

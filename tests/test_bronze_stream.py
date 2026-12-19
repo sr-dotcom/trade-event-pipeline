@@ -4,6 +4,8 @@ The test source is a folder of NDJSON files. It stands in for Event Hubs. See DE
 """
 
 import json
+import os
+import time
 
 from src.pipeline.bronze import read_events, read_events_stream, stream_bronze, to_bronze
 from src.pipeline.replay import fingerprint
@@ -21,7 +23,11 @@ class Lake:
 
     def drop(self, name, records):
         text = "".join(json.dumps(r) + "\n" for r in records)
-        (self.landing / f"{name}.ndjson").write_text(text, encoding="utf-8")
+        path = self.landing / f"{name}.ndjson"
+        path.write_text(text, encoding="utf-8")
+        # Spark reads the oldest file first. Files with the same time stamp have no fixed order, so every file gets its own.
+        stamp = time.time() + len(list(self.landing.iterdir()))
+        os.utime(path, (stamp, stamp))
 
     def run(self, max_files=None):
         raw = read_events_stream(self.spark, self.landing, max_files)

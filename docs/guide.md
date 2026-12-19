@@ -11,7 +11,7 @@ Contents: [Tutorial](#tutorial-run-the-pipeline-on-your-laptop), [How-to guides]
 | Bronze, Silver, Gold | Three table layers: raw, cleaned, and reports. |
 | Quarantine | The table for bad records. Each row has a reason. |
 | Duplicates | The table for repeated deliveries of the same event. |
-| Known answer | Files that the generator writes. They say how many records each table must hold, and the expected state of each trade. |
+| Known answer | Files that the generator writes. They say how many records each table must hold, and the expected state of each trade. They do not cover Gold. |
 | Profile | A set of fault rates in `config/faults.toml`. Profile A is a normal day. Profile B has about four times more random faults. |
 | Seed | A number that makes the generator repeatable. The same seed gives the same events. |
 | Book | A trading book: a group of trades. The Gold report has one row per book and currency. |
@@ -202,7 +202,7 @@ Spark on Windows needs two Hadoop files. See the [FAILURES.md](../FAILURES.md) e
    PASS  current_state_mismatches   expected 0  observed 0
    ```
 
-   On the `quarantine_by_reason` line, both braces hold the same four counts. The order of the keys can differ. The script exits with code 0 when all ten lines start with `PASS`. A `FAIL` line gives exit code 1.
+   On the `quarantine_by_reason` line, both braces hold the same four counts. The order of the keys can differ. The script exits with code 0 when all ten lines start with `PASS`. A `FAIL` line gives exit code 1. The script does not read the Gold report. `tests/test_gold.py` checks that report.
 
 You now have the result. The Delta tables are in `data/lake`. To look at one, see [How to look at a table](#how-to-look-at-a-table).
 
@@ -232,7 +232,7 @@ Prerequisites: steps 1 to 4 of the tutorial. The leak-scan test needs Git.
 
 2. Wait. The full run takes about 9 minutes, because many tests start Spark.
 
-Check that it worked: the last line reports only `passed`, for example `185 passed`. The number grows when tests are added. On Windows, `taskkill` messages can appear before the last line. You can ignore them. Three tests skip when PowerShell is not installed.
+Check that it worked: the last line reports only `passed`, for example `185 passed`. The number grows when tests are added. On Windows, `taskkill` messages can appear before the last line. You can ignore them. Eight tests skip when PowerShell is not installed.
 
 ### How to look at a table
 
@@ -372,7 +372,7 @@ Prerequisites: the Azure CLI, an Azure subscription, and a budget alert on that 
    az account set --subscription "Azure for Students"
    ```
 
-3. Run the setup as a dry run. It prints the commands and creates nothing.
+3. Run the setup as a dry run. It prints the commands and creates nothing. The default region is `francecentral`. To use another one, pass `-Location NAME`.
 
    ```powershell
    .\infra\setup.ps1 -NoEventHubs
@@ -412,10 +412,10 @@ To delete only Event Hubs at the end of a session, run `.\infra\teardown.ps1 -Ev
 | Command | What it does | Needs internet |
 |---|---|---|
 | `python -m src.generator.generate --profile A --n 50000 --seed 42` | Writes events and the known answer to `data/generated/A`. Options: `--profile {A,B}`, `--n`, `--seed`, `--out`. | No |
-| `python -m src.generator.send --events FILE --topic trade-events --start 0 --count 100` | Sends events to Event Hubs, all to partition 0, in file order. Needs `confluent-kafka` (not in `requirements.txt`), and the variables `EVENTHUBS_NAMESPACE` and `EVENTHUBS_CONNECTION_STRING`. Tested with a fake producer. In the Azure probe it delivered 100 events. | Yes |
-| `python -m src.pipeline.run_local` | Builds all tables in `data/lake`. Options: `--events` (a file or a folder of NDJSON files), `--out`. In Python, `run()` also takes a streaming DataFrame and a storage address (`abfss://...`). The storage address is tested with a `file://` address only. | First run only |
+| `python -m src.generator.send --events FILE --topic trade-events --start 0 --count 100` | Sends events to Event Hubs, all to partition 0, in file order. Needs `confluent-kafka` (not in `requirements.txt`), and the variables `EVENTHUBS_NAMESPACE` and `EVENTHUBS_CONNECTION_STRING`. Tested with a fake producer. On Azure it delivered 100 events in the probe and 50,000 in the full run. | Yes |
+| `python -m src.pipeline.run_local` | Builds all tables in `data/lake`. Options: `--events` (a file or a folder of NDJSON files), `--out`. In Python, `run()` also takes a streaming DataFrame and a storage address (`abfss://...`). The unit tests use a `file://` address. The Azure runs used a real storage address. | First run only |
 | `python -m src.pipeline.replay` | Deletes the tables, rebuilds them, and compares fingerprints. Options: `--events`, `--out`. | First Spark run only |
-| `python -m scripts.compare` | Compares the tables with the known answer. Options: `--known`, `--lake`. | First Spark run only |
+| `python -m scripts.compare` | Compares every table except Gold with the known answer. Options: `--known`, `--lake`. | First Spark run only |
 | `python -m scripts.leak_scan` | Scans tracked files for secrets and identifiers. Needs Git. | No |
 | `python -m scripts.redact SOURCE TARGET` | Replaces known identifiers in a text file with labels. | No |
 | `python -m pytest tests -q` | Runs the tests. | First Spark run only |
@@ -500,7 +500,7 @@ The [architecture page](architecture.md#layers) lists the columns of each table.
 ## Why it works this way
 
 - **Fake data and a known answer.** Real data has no answer key. With a generator, the right result is known before the pipeline runs. The trade-off: the faults are assumptions, so the results prove the logic, not the real world.
-- **A check that does not use the pipeline's counts.** `scripts/compare.py` reads the known answer files and the tables. A test drops one event before Bronze: the pipeline's own check says 0 events lost, and the script fails. The trade-off: the known answer comes from the same generator that made the events. The check is independent of the pipeline, not of the generator.
+- **A check that does not use the pipeline's counts.** `scripts/compare.py` reads the known answer files and every table except Gold. A test drops one event before Bronze: the pipeline's own check says 0 events lost, and the script fails. The trade-off: the known answer comes from the same generator that made the events. The check is independent of the pipeline, not of the generator.
 - **Version order, not arrival order.** In real feeds, a late message can hold an older version. The newest version must win. The trade-off: every trade needs a version number.
 - **Late events are kept.** The pipeline flags them and never drops them. A late event that changes a published report makes a new numbered Gold version. The trade-off: reports can change after publishing, so each version is kept.
 - **Bronze incremental, the rest recomputed.** Bronze reads only new events. Silver, quarantine, duplicates, current state and the Gold inputs are recomputed from all of Bronze. Recomputing is simple and gives the same answer every time. The trade-off: it does more work than an incremental update.

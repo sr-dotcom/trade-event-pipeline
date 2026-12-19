@@ -1,5 +1,5 @@
 """The sender puts the events of a file into Event Hubs, all to partition 0, in file order. These tests use a fake producer.
-They do not talk to Kafka. A real send is UNVERIFIED until Azure Stage 2."""
+They do not talk to Kafka. The real send is in docs/azure-run-results.md."""
 
 import pytest
 

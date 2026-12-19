@@ -1,4 +1,4 @@
-"""F8: Python rows and Python UDFs must work in local PySpark on Windows."""
+"""Python rows and Python UDFs must work in local PySpark on Windows."""
 
 from pyspark.sql.functions import udf
 

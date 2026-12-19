@@ -14,7 +14,7 @@ The probe ran the notebook [`notebooks/azure_probe.py`](../notebooks/azure_probe
 | Event Hubs namespace | Standard tier, 1 throughput unit, Kafka endpoint on |
 | Event hub | 2 partitions, Capture every 60 seconds, empty files skipped |
 
-The hub existed for 47 minutes. After the probe, `infra/teardown.ps1` and a direct delete of the Databricks managed group removed everything. `az resource list` then showed only the free network watcher.
+The hub existed for 47 minutes. After the probe, `infra/teardown.ps1` and a direct delete of the Databricks managed group removed the Azure resources. `az resource list` then showed only the free network watcher. The storage credential and the external location of Unity Catalog stayed (see [FAILURES.md](../FAILURES.md)).
 
 ## Results
 
