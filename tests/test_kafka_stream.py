@@ -2,7 +2,7 @@
 
 So we test what we can: which reader the function picks, the columns it returns, and the flow through Bronze
 with a checkpoint. The last test feeds Bronze from a folder of files with the same columns as the Kafka source.
-The real read from Event Hubs is UNVERIFIED until Azure Stage 2.
+The real read from Event Hubs is in docs/azure-run-results.md (R2 and R3).
 """
 
 import json

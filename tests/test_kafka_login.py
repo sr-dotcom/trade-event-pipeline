@@ -18,6 +18,6 @@ def test_whitespace_around_the_connection_string_is_removed_from_the_login_setti
 
 
 def test_max_offsets_per_trigger_is_set_only_when_asked_for():
-    """It limits the events in one micro-batch. Only a real Kafka source shows the effect (UNVERIFIED on Azure)."""
+    """It limits the events in one micro-batch. Only a real Kafka source shows the effect: see docs/azure-run-results.md."""
     assert "maxOffsetsPerTrigger" not in kafka_options("n", "t", FAKE)
     assert kafka_options("n", "t", FAKE, max_offsets_per_trigger=5000)["maxOffsetsPerTrigger"] == "5000"

@@ -2,7 +2,8 @@
 
 Every event goes to partition 0, in file order. The connection string comes from the environment. It is never printed.
 `confluent-kafka` is imported only when you send for real. It is not needed for the tests.
-Status: UNVERIFIED against a real Event Hubs until Azure Stage 2.
+Status: on 2026-11-05 it sent 100 events, and then 50,000 events, to a real Event Hubs
+(docs/azure-probe-results.md, docs/azure-run-results.md).
 
 Run: python -m src.generator.send --events data/generated/A/events.ndjson --topic trade-events --start 0 --count 100
 Needs the variables EVENTHUBS_NAMESPACE and EVENTHUBS_CONNECTION_STRING (use a send-only policy).

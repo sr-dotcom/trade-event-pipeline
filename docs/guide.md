@@ -412,8 +412,8 @@ To delete only Event Hubs at the end of a session, run `.\infra\teardown.ps1 -Ev
 | Command | What it does | Needs internet |
 |---|---|---|
 | `python -m src.generator.generate --profile A --n 50000 --seed 42` | Writes events and the known answer to `data/generated/A`. Options: `--profile {A,B}`, `--n`, `--seed`, `--out`. | No |
-| `python -m src.generator.send --events FILE --topic trade-events --start 0 --count 100` | Sends events to Event Hubs, all to partition 0, in file order. Needs `confluent-kafka` (not in `requirements.txt`), and the variables `EVENTHUBS_NAMESPACE` and `EVENTHUBS_CONNECTION_STRING`. Tested with a fake producer. In the Azure probe it delivered 100 events. | Yes |
-| `python -m src.pipeline.run_local` | Builds all tables in `data/lake`. Options: `--events` (a file or a folder of NDJSON files), `--out`. In Python, `run()` also takes a streaming DataFrame and a storage address (`abfss://...`). The storage address is tested with a `file://` address only. | First run only |
+| `python -m src.generator.send --events FILE --topic trade-events --start 0 --count 100` | Sends events to Event Hubs, all to partition 0, in file order. Needs `confluent-kafka` (not in `requirements.txt`), and the variables `EVENTHUBS_NAMESPACE` and `EVENTHUBS_CONNECTION_STRING`. Tested with a fake producer. On Azure it delivered 100 events in the probe and 50,000 in the full run. | Yes |
+| `python -m src.pipeline.run_local` | Builds all tables in `data/lake`. Options: `--events` (a file or a folder of NDJSON files), `--out`. In Python, `run()` also takes a streaming DataFrame and a storage address (`abfss://...`). The unit tests use a `file://` address. The Azure runs used a real storage address. | First run only |
 | `python -m src.pipeline.replay` | Deletes the tables, rebuilds them, and compares fingerprints. Options: `--events`, `--out`. | First Spark run only |
 | `python -m scripts.compare` | Compares every table except Gold with the known answer. Options: `--known`, `--lake`. | First Spark run only |
 | `python -m scripts.leak_scan` | Scans tracked files for secrets and identifiers. Needs Git. | No |

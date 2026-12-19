@@ -3,7 +3,8 @@
 Source 1 is a file. Source 2 is a Capture archive, read as a stream. This is the rebuild proof for Azure: build a new lake
 from the archive, then compare it with the lake built from Kafka. Bronze keeps the Kafka columns only for Kafka data,
 so the comparison uses the columns both sources have. Gold keeps its version history, so only the latest version is compared.
-The test uses a local fixture. A real archive is UNVERIFIED (see docs/azure-probe-results.md).
+The test uses a local fixture. The comparison with a real archive is R5 in docs/azure-run-results.md. It read the archive
+in one batch, not as a stream.
 """
 
 import json

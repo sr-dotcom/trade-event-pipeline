@@ -9,7 +9,7 @@ How to read the picture:
 - Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. See [the run results](azure-run-results.md).
 - The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake.
 - The three cards under the diagram say what it proved, what it cost and what is not proven.
-- The animation in the [interactive walkthrough](index.html) shows the design. The numbers come from the real run, not from live data.
+- The animation in the [interactive walkthrough](https://sr-dotcom.github.io/trade-event-pipeline/) shows the design. The numbers come from the real run, not from live data.
 - Small arrowheads on some vertical lines are half-hidden by the box edge. That is a drawing flaw, not a data flow.
 
 To change the picture, edit `images/architecture.archify.json`. Then build the page with the Archify tool: `node bin/archify.mjs deliver dataflow docs/images/architecture.archify.json docs/index.html --quality showcase`. The PNG is a screenshot of the page.
@@ -64,12 +64,12 @@ Every Bronze row ends in exactly one of Silver, Quarantine or Duplicates. The co
 | Source | Status |
 |---|---|
 | A folder of NDJSON files | Used for the local run. Tested. |
-| Event Hubs through the Kafka endpoint | Sender and reader code, tested with fake stand-ins. In an Azure probe, 100 events were sent and read in a batch. No streaming read with a checkpoint yet. |
-| Event Hubs Capture archive (Avro) | Reader tested on a fake archive. In an Azure probe, one real file was read and its 100 rows matched the Kafka rows. No rebuild of the tables from a real archive yet. |
+| Event Hubs through the Kafka endpoint | Tested with fake stand-ins, then on Azure: 100 events in one batch (the probe), and 50,000 events as a stream with a checkpoint (the full run, R2 and R3). |
+| Event Hubs Capture archive (Avro) | Tested on a fake archive, then on Azure: one real file, whose 100 rows matched the Kafka rows (the probe), and a rebuild of all six tables from the archive of 50,000 events (the full run, R5). |
 
 ## Rebuild
 
-Locally, the raw event file is the archive. `src/pipeline/replay.py` deletes every table and the checkpoint, rebuilds from the raw file, and compares a fingerprint of each table before and after. All six tables must be the same. The rebuild also deletes the Gold version history and creates it again. On Azure, the Capture archive is meant to play the role of the raw file. That is not tested on a real archive.
+Locally, the raw event file is the archive. `src/pipeline/replay.py` deletes every table and the checkpoint, rebuilds from the raw file, and compares a fingerprint of each table before and after. All six tables must be the same. The rebuild also deletes the Gold version history and creates it again. On Azure, the Capture archive plays the role of the raw file. The full run built a second lake from it, and the six tables were the same (R5).
 
 ## Where each part lives
 
