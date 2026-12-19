@@ -7,7 +7,7 @@ This page explains how the pipeline is built and why. For commands, see the [gui
 How to read the picture:
 
 - Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. For Gold, PASS means that the run published three numbered versions and that the rebuild gave the same latest report. The numbers in Gold were not checked against an independent answer on Azure. See [the run results](azure-run-results.md).
-- The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake.
+- The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake: Bronze on the columns that both sources have, Gold on its latest version.
 - The three cards under the diagram say what it proved, what it cost and what is not proven.
 - The animation in the [interactive walkthrough](https://sr-dotcom.github.io/trade-event-pipeline/) shows the design. The numbers come from the real run, not from live data.
 - The arrow into the Compare script starts at Current state. The script also reads Bronze, Silver, Quarantine and Duplicates. It does not read Gold.
