@@ -232,7 +232,7 @@ Prerequisites: steps 1 to 4 of the tutorial. The leak-scan test needs Git.
 
 2. Wait. The full run takes about 9 minutes, because many tests start Spark.
 
-Check that it worked: the last line reports only `passed`, for example `185 passed`. The number grows when tests are added. On Windows, `taskkill` messages can appear before the last line. You can ignore them. Three tests skip when PowerShell is not installed.
+Check that it worked: the last line reports only `passed`, for example `185 passed`. The number grows when tests are added. On Windows, `taskkill` messages can appear before the last line. You can ignore them. Eight tests skip when PowerShell is not installed.
 
 ### How to look at a table
 
@@ -372,7 +372,7 @@ Prerequisites: the Azure CLI, an Azure subscription, and a budget alert on that 
    az account set --subscription "Azure for Students"
    ```
 
-3. Run the setup as a dry run. It prints the commands and creates nothing.
+3. Run the setup as a dry run. It prints the commands and creates nothing. The default region is `francecentral`. To use another one, pass `-Location NAME`.
 
    ```powershell
    .\infra\setup.ps1 -NoEventHubs
