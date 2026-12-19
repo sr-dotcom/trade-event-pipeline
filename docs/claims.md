@@ -21,7 +21,7 @@ The generator knows the right answer. The tests compare the pipeline output with
 | A rebuild from a Capture-format archive gives equal Bronze and Silver | Equal fingerprints | Equal in 3 tests on a fake archive. The archive follows the documented Capture layout. Its field names and types match one real Capture file (the probe). | PASS (local fixture) | `tests/test_capture_source.py` |
 | A real Capture file reads and matches the Kafka rows | Same events, and the offset field is known | 100 of 100 matched. `SequenceNumber` equals the Kafka offset. `Offset` does not. | PASS (Azure probe) | [Probe results](azure-probe-results.md), P4 |
 | A lake built from a Capture-format archive, read as a stream, equals a lake built from the file | Equal fingerprints for Bronze (shared columns), Silver, quarantine, duplicates, current state and the latest Gold version | 6 of 6 equal on 2,000 events. A second run adds nothing. A new file adds only its events. | PASS (local fixture) | `tests/test_lake_compare.py`, `tests/test_capture_source.py` |
-| A rebuild from a real Event Hubs Capture archive gives equal tables | Equal fingerprints | 50,000 events in the archive. 6 of 6 tables the same as the Kafka lake. The rebuild reads the archive in one batch, because serverless does not allow `avro` as a streaming source. | PASS (Azure run, 50,000 events) | [Run results](azure-run-results.md), R5 |
+| A rebuild from a real Event Hubs Capture archive gives equal tables | Equal fingerprints | 50,000 events in the archive. 6 of 6 tables the same as the Kafka lake: Bronze on the shared columns, Gold on its latest version. A rebuild in one run does not bring back the Gold version that was published between the two halves. The rebuild reads the archive in one batch, because serverless does not allow `avro` as a streaming source. | PASS (Azure run, 50,000 events) | [Run results](azure-run-results.md), R5 |
 
 ### Not proven
 
@@ -33,6 +33,7 @@ The generator knows the right answer. The tests compare the pipeline output with
 - Behavior with more than one Kafka partition.
 - Recovery after a crash inside a Delta commit, after a killed process, or on serverless. Only a failed micro-batch before the commit is tested.
 - The Gold report of the Azure run against an independent calculation. The compare script does not read Gold. `tests/test_gold.py` does this check on the same 50,000 events, on a laptop and in GitHub Actions. R5 shows only that two lakes give the same latest report.
+- Late arrival on a real stream. The generator writes the arrival time into each event, and the pipeline reads that time.
 - Any result on real data.
 - macOS. Ubuntu CI passes. The 50,000-event run and the comparison ran on Windows only.
 

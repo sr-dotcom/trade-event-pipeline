@@ -21,15 +21,16 @@ The full run was on 5 November 2026, on Azure Event Hubs and Azure Databricks.
 |---|---|
 | 50,000 fake events through Event Hubs to Databricks | All processed. 0 lost. |
 | The output against the known answer | 10 of 10 checks equal. They cover every table except Gold. |
-| A rebuild from the saved archive | 6 of 6 tables equal. Damaged tables can be rebuilt with the same result. |
+| A rebuild from the saved archive | 6 of 6 tables equal: Bronze on the columns that both sources have, Gold on its latest version. The Gold version that was published between the two halves of the run does not come back. |
 | A restart after a pause | It resumed at the right place. No event twice, none missing. |
 | Tests | 185 tests, which also pass on Ubuntu in GitHub Actions (the badge above) |
-| Cost | About 7 USD for the two Azure runs, including two hung attempts that were not separated. About 10 USD for the whole project. Everything was deleted after each run. |
+| Cost | About 7 USD for the two Azure runs, including two hung attempts that were not separated. About 10 USD for the whole project. The Azure resource group was deleted after each run. |
 
 ## What is not proven
 
 - **The test is self-made.** One generator makes the events, the faults and the answer key. The result shows that the pipeline does what the design says. It does not show that the design fits real feeds.
 - **The data is fake.** There is no real market data and no client data.
+- **Late arrival is simulated.** The generator writes an arrival time into each event, and the pipeline reads that time. On Azure the events were sent in two bursts, so none reached Event Hubs hours late.
 - **It is a small test.** One lane of the message stream (one partition), 50,000 events, one run. More lanes, more events and other settings are untested.
 - **No security test.** Nobody tested that a user without permission is blocked.
 - **Not real time.** It reads in small batches. It is not production code, and it makes no claim about regulation or compliance.
