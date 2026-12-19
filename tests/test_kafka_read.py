@@ -22,10 +22,10 @@ def test_options_log_in_with_the_connection_string():
     assert f'password="{CONN}"' in jaas
 
 
-def test_options_read_from_the_start_and_do_not_fail_on_data_loss():
+def test_options_read_from_the_start_and_fail_on_data_loss():
     o = kafka_options("ns", "t", CONN)
     assert o["startingOffsets"] == "earliest"
-    assert o["failOnDataLoss"] == "false"
+    assert o["failOnDataLoss"] == "true"
 
 
 def test_shaded_login_module_is_a_switch():

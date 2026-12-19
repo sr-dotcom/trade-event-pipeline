@@ -252,3 +252,9 @@ One entry per decision: date, choice, why.
 - Evidence: the 50,000 events on Azure came in two halves and gave 3 versions. The same split on a laptop gave the same 3 versions. The latest version equals the single run in both cases.
 - Test: `tests/test_gold_split_run.py` (characterization test, green at the first run).
 - Limit: the count of versions depends on how the events are split into runs. A comparison of two lakes uses the latest version only. The known answer does not cover Gold.
+
+## 2026-12-18 The Kafka reader stops when data is lost
+- Decision: `failOnDataLoss` is `true`, the default of Spark. Before, it was `false`.
+- Why: with `false`, Spark writes a warning and goes on when events are gone before it can read them, for example after the retention time of the hub. With `true`, the run stops with an error. The project claims that no event is lost, so a loss must not stay hidden.
+- The Azure runs used `false`. No event was lost in them: the probe read all 100 events, and the comparison of the full run found 0 lost of 50,000.
+- Limit: the new setting is tested with unit tests only, not on Azure.
