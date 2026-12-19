@@ -54,14 +54,22 @@
         "id": "proof",
         "label": "5. Proven, not claimed",
         "focus": [
-          "gold",
+          "state",
           "compare",
           "capture",
           "bronze"
         ],
-        "note": "The result equals an answer written before the run. A rebuild from the archive is equal too."
+        "note": "10 of 10 checks match an answer written before the run. They cover every table except Gold. A rebuild from the archive is equal too."
       }
-    ]
+    ],
+    "subtitle": "Azure Event Hubs, Databricks, PySpark and Delta Lake. By Naga Sathwik Reddy Gona.",
+    "legend": {
+      "entries": {
+        "security": {
+          "label": "bad records"
+        }
+      }
+    }
   },
   "stages": [
     {
@@ -87,7 +95,8 @@
       "label": "Generator",
       "sublabel": "PASS · local run",
       "stage": 0,
-      "row": 1
+      "row": 1,
+      "width": 126
     },
     {
       "id": "hub",
@@ -95,7 +104,8 @@
       "label": "Event Hubs",
       "sublabel": "PASS · 1 partition",
       "stage": 1,
-      "row": 1
+      "row": 1,
+      "width": 126
     },
     {
       "id": "capture",
@@ -103,7 +113,8 @@
       "label": "Capture archive",
       "sublabel": "PASS · Avro on ADLS",
       "stage": 1,
-      "row": 3
+      "row": 3,
+      "width": 126
     },
     {
       "id": "bronze",
@@ -113,7 +124,8 @@
       "stage": 2,
       "row": 1,
       "height": 140,
-      "yOffset": -41
+      "yOffset": -41,
+      "width": 126
     },
     {
       "id": "silver",
@@ -121,7 +133,8 @@
       "label": "Silver",
       "sublabel": "PASS · 48,630 valid",
       "stage": 3,
-      "row": 0
+      "row": 0,
+      "width": 126
     },
     {
       "id": "quarantine",
@@ -129,7 +142,8 @@
       "label": "Quarantine",
       "sublabel": "PASS · 920 + reason",
       "stage": 3,
-      "row": 1
+      "row": 1,
+      "width": 126
     },
     {
       "id": "duplicates",
@@ -137,7 +151,8 @@
       "label": "Duplicates",
       "sublabel": "PASS · 450 repeats",
       "stage": 3,
-      "row": 2
+      "row": 2,
+      "width": 126
     },
     {
       "id": "state",
@@ -145,7 +160,8 @@
       "label": "Current state",
       "sublabel": "PASS · latest wins",
       "stage": 4,
-      "row": 0
+      "row": 0,
+      "width": 126
     },
     {
       "id": "gold",
@@ -153,7 +169,8 @@
       "label": "Gold",
       "sublabel": "PASS · append-only",
       "stage": 4,
-      "row": 1
+      "row": 1,
+      "width": 126
     },
     {
       "id": "compare",
@@ -161,7 +178,8 @@
       "label": "Compare script",
       "sublabel": "PASS · 10 of 10",
       "stage": 4,
-      "row": 3
+      "row": 3,
+      "width": 126
     }
   ],
   "flows": [
@@ -184,14 +202,22 @@
       "to": "capture",
       "label": "Capture",
       "variant": "default",
-      "route": "vertical-channel"
+      "route": "straight",
+      "labelDy": 95
     },
     {
       "from": "capture",
       "to": "bronze",
       "label": "batch rebuild",
       "variant": "dashed",
-      "route": "bottom-channel"
+      "fromSide": "right",
+      "toSide": "bottom",
+      "via": [
+        [
+          530,
+          499
+        ]
+      ]
     },
     {
       "from": "bronze",
@@ -205,7 +231,7 @@
       "label": "bad",
       "variant": "security",
       "route": "straight",
-      "labelDx": 28
+      "labelDx": 22
     },
     {
       "from": "bronze",
@@ -225,14 +251,20 @@
       "to": "gold",
       "label": "report",
       "variant": "emphasis",
-      "route": "vertical-channel"
+      "route": "straight",
+      "labelDy": 24
     },
     {
-      "from": "gold",
+      "from": "state",
       "to": "compare",
       "label": "check",
       "variant": "default",
-      "route": "vertical-channel"
+      "route": "vertical-channel",
+      "fromSide": "right",
+      "toSide": "right",
+      "channelX": 1034,
+      "labelDx": -24,
+      "labelDy": 57
     }
   ],
   "cards": [
@@ -251,7 +283,7 @@
       "items": [
         "$7 for two Azure runs, $10 in all",
         "The budget was $40",
-        "Everything deleted after each run"
+        "Azure resources deleted each time"
       ]
     },
     {

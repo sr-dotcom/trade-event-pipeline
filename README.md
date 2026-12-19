@@ -11,7 +11,7 @@ Built with an AI coding assistant (Claude Code). The author chose the scope, ran
 [![CI](https://github.com/sr-dotcom/trade-event-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/sr-dotcom/trade-event-pipeline/actions/workflows/ci.yml)
 [Interactive walkthrough (2 minutes)](https://sr-dotcom.github.io/trade-event-pipeline/) · [One-page summary (PDF)](docs/summary.pdf) · [Run results](docs/azure-run-results.md) · [Architecture](docs/architecture.md) · [Claims and evidence](docs/claims.md)
 
-![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state, Gold and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](docs/images/architecture.png)
+![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state. Current state feeds the Gold report and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](docs/images/architecture.png)
 
 ## Result
 

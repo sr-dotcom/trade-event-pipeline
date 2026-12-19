@@ -2,17 +2,17 @@
 
 This page explains how the pipeline is built and why. For commands, see the [guide](guide.md).
 
-![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state, Gold and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](images/architecture.png)
+![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state. Current state feeds the Gold report and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](images/architecture.png)
 
 How to read the picture:
 
-- Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. See [the run results](azure-run-results.md).
+- Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. For Gold, PASS means that the run published three numbered versions and that the rebuild gave the same latest report. The numbers in Gold were not checked against an independent answer on Azure. See [the run results](azure-run-results.md).
 - The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake.
 - The three cards under the diagram say what it proved, what it cost and what is not proven.
 - The animation in the [interactive walkthrough](https://sr-dotcom.github.io/trade-event-pipeline/) shows the design. The numbers come from the real run, not from live data.
-- Small arrowheads on some vertical lines are half-hidden by the box edge. That is a drawing flaw, not a data flow.
+- The arrow into the Compare script starts at Current state. The script also reads Bronze, Silver, Quarantine and Duplicates. It does not read Gold.
 
-To change the picture, edit `images/architecture.archify.json`. Then build the page with the Archify tool: `node bin/archify.mjs deliver dataflow docs/images/architecture.archify.json docs/index.html --quality showcase`. The PNG is a screenshot of the page.
+To change the picture, edit `images/architecture.archify.json`. Then build the page with the Archify tool: `node bin/archify.mjs deliver dataflow docs/images/architecture.archify.json docs/index.html --quality showcase`. Archify 2.16.0 made this page. The tool cannot set the page title or a link, so both are edits by hand in `docs/index.html`: the `<title>` line, and the link to this repository at the end of the `subtitle` line. Set them again after each build. The PNG is a screenshot of the page without its buttons.
 
 ## The idea
 
