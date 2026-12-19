@@ -17,7 +17,7 @@
           "generator",
           "hub"
         ],
-        "note": "50,000 fake trade events with duplicates, late events, corrections and bad records. The animation shows the design."
+        "note": "50,000 fake events, some late, repeated, corrected or bad. The animation shows the design."
       },
       {
         "id": "delivered",
@@ -59,7 +59,7 @@
           "capture",
           "bronze"
         ],
-        "note": "10 of 10 checks match an answer written before the run. They cover every table except Gold. A rebuild from the archive is equal too."
+        "note": "The checks match an answer written before the run. They skip Gold. A rebuild is equal too."
       }
     ],
     "subtitle": "Azure Event Hubs, Databricks, PySpark and Delta Lake. By Naga Sathwik Reddy Gona.",
