@@ -10,10 +10,10 @@ def setup_windows():
     if sys.platform != "win32":
         os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
         return
-    # F1: Java loads hadoop.dll from PATH. HADOOP_HOME alone is not enough.
+    # Java loads hadoop.dll from PATH. HADOOP_HOME alone is not enough.
     if os.environ.get("HADOOP_HOME"):
         os.environ["PATH"] = os.path.join(os.environ["HADOOP_HOME"], "bin") + os.pathsep + os.environ["PATH"]
-    # F8: `python -m pyspark.worker` crashes. Use the launcher in src/common/winspark.
+    # `python -m pyspark.worker` crashes. Use the launcher in src/common/winspark.
     os.environ["PYSPARK_REAL_PYTHON"] = sys.executable
     os.environ["PYSPARK_PYTHON"] = str(Path(__file__).parent / "winspark" / "python.cmd")
 

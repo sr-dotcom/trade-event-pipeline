@@ -46,7 +46,7 @@ def empty_gold(spark):
 
 def publish_report(gold, report, cutoff, as_of):
     """Return gold plus the report as a new version, or gold unchanged if the numbers did not change."""
-    # ponytail: a report with no rows has nothing to store, so it never gets a version.
+    # Known limit: a report with no rows has nothing to store, so it never gets a version.
     cut = F.lit(cutoff).cast("timestamp")
     mine = gold.filter(F.col("cutoff") == cut)
     last = mine.agg(F.max("report_version")).first()[0]

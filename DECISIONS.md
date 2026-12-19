@@ -4,7 +4,7 @@ One entry per decision: date, choice, why.
 
 ## 2026-10-28 Azure region: francecentral
 - Subscription: the Azure subscription of the project. Policy "Allowed resource deployment regions" allows only: westus, francecentral, mexicocentral, belgiumcentral, northcentralus.
-- Choice: francecentral. Closest allowed region to Europe. Check Databricks, Event Hubs Standard and Azure SQL are offered there.
+- Choice: francecentral. Databricks, Event Hubs Standard and Azure SQL were all created there by 2026-10-31.
 
 ## 2026-10-28 Azure CLI sign-in
 - The account is a guest in a tenant. WAM and device-code login failed (MFA security defaults; wrong tenant).
@@ -38,7 +38,7 @@ One entry per decision: date, choice, why.
 
 ## 2026-10-31 Python worker fix on Windows
 - Choice: a launcher script (`src/common/winspark/`), used by `tests/conftest.py`. Local tests only. No WSL2, no Databricks Connect.
-- Why: smallest change, no new install, no cost. Details in FAILURES.md (F8).
+- Why: smallest change, no new install, no cost. Details in FAILURES.md, "Python worker crashes on Windows".
 
 ## 2026-10-31 One shared Spark session in tests
 - Choice: a session-scoped `spark` fixture with Delta in `tests/conftest.py`.
@@ -51,7 +51,7 @@ One entry per decision: date, choice, why.
 - First arrival wins. Order is `ingest_time`, then `bronze_id`. A later row with the same `event_id` is a duplicate if the content is the same (SHA-256 of all other fields). It is a conflict if the content differs.
 - Duplicates go to their own table, not to quarantine. A repeated delivery is normal and not an error. The count must still be visible.
 - Late events stay in Silver with `is_late = true`. `is_late` means `ingest_time` is more than 300 seconds after `event_time_utc` (exactly 300 s is not late).
-- Silver uses Spark built-ins only. No Python UDF. This also keeps the Windows worker problem (F8) away from the pipeline.
+- Silver uses Spark built-ins only. No Python UDF. This also keeps the Windows worker problem (see FAILURES.md) away from the pipeline.
 - The "read events" step is one small function (`read_events`). On Azure it reads Event Hubs (Kafka). Everything after it stays the same.
 - Reference IDs go into `isin()` lists. This is fine for small lists. Use a join if the lists grow.
 - Currencies are a reference file (`data/reference/currencies.csv`).
@@ -124,7 +124,7 @@ One entry per decision: date, choice, why.
 - Correction to "Kafka read step": The entry said `to_bronze` uses `kafka_time` as `ingest_time`. That is wrong for this project.
 - Why wrong: the generator's late and out-of-order faults live in `arrival_time_utc` in the JSON. On Azure the Kafka time is the send time, and all 50,000 events are sent within minutes. With the Kafka time every event would look the same age, and the comparison with the known answer would fail. The first tests did not catch it, because they checked the rule I had written, not the known answer.
 - Fix: `ingest_time` = `arrival_time_utc` from the JSON. If the JSON has none, use `kafka_time`. `kafka_time` stays as an extra column for information.
-- Real-time sources (Alpaca, later): there the JSON has no arrival time, so the Kafka time is used.
+- Real-time sources (not built): there the JSON has no arrival time, so the Kafka time is used.
 
 ## 2026-11-02 Repo hygiene
 - Leak scan: `scripts/leak_scan.py` checks tracked files for GUIDs, key strings, connection strings, workspace URLs, email addresses and Databricks tokens. It prints the rule and the place, never the value. Test-first: `tests/test_leak_scan.py`. Two older tests held fake keys. We split those strings, so the scan stays strict.
@@ -172,7 +172,7 @@ One entry per decision: date, choice, why.
 - Limits: only the local run does this. The Azure notebooks do not exist yet. Delta also keeps its own table history, but the project does not rely on it for the audit trail. UNVERIFIED: `DeltaTable.isDeltaTable` and the append on ADLS with serverless.
 
 ## 2026-11-02 run_local reads Bronze through the stream
-- Change: `run_local` now calls `stream_bronze` (checkpoint in `<lake>/_checkpoint/bronze`) and builds Silver, quarantine, duplicates, current state and Gold from all of the Bronze table. Bronze is no longer overwritten. This is rule D1.
+- Change: `run_local` now calls `stream_bronze` (checkpoint in `<lake>/_checkpoint/bronze`) and builds Silver, quarantine, duplicates, current state and Gold from all of the Bronze table. Bronze is no longer overwritten.
 - Finding 1: a file stream needs a folder, not one file ("Option basePath must be a directory"). Fix: for one file, `read_events_stream` reads the parent folder with `pathGlobFilter` set to the file name. Folders and single files both work.
 - Finding 2 (the trap): a Bronze table with no checkpoint, for example the lake from the old code, would be read again and doubled. `run` now raises an error with a clear message. Test: `test_run_refuses_a_bronze_table_that_has_no_checkpoint`. `replay` deletes the checkpoint with the tables, because a new Bronze needs a new checkpoint.
 - Finding 3 (a bug in the previous step): a second run on the same events published new Gold versions 3 and 4. Gold publishes at 14:20 first, then at the end of the data. On a rerun the 14:20 report differs from the latest stored version, so the old numbers were published again as a new version. The earlier append-only test missed it: its data had the same numbers at 14:20 and at the end. The new streamed-run test found it.
@@ -220,7 +220,7 @@ One entry per decision: date, choice, why.
 
 ## 2026-11-05 Match Capture rows to Kafka rows by SequenceNumber
 - Decision: a rebuild from the Capture archive uses `SequenceNumber` when it needs a position. It does not use `Offset`.
-- Why: on 100 real events, `SequenceNumber` equals the Kafka offset for every event, and `Offset` equals it for none (see `docs/azure-probe-results.md`).
+- Why: on 100 events in a real Event Hubs, `SequenceNumber` equals the Kafka offset for every event, and `Offset` equals it for none (see `docs/azure-probe-results.md`).
 - Limit: one partition and 100 events. Bronze still keys rows by the hash of the text, so a rebuild does not depend on this.
 
 ## 2026-11-05 Access for the Azure probe
@@ -238,7 +238,7 @@ One entry per decision: date, choice, why.
 ## 2026-11-05 The Capture rebuild reads the archive in one batch
 - Decision: `run()` accepts a batch DataFrame and writes Bronze with `batch_bronze` (overwrite, no checkpoint). A stream input keeps the checkpoint and the guard against a Bronze table without a checkpoint.
 - Why: serverless does not allow `avro` as a streaming source. A rebuild reads the whole archive once into a new lake, so a checkpoint has no use. Overwrite makes a second rebuild give the same Bronze, not a doubled one.
-- Result: 6 of 6 tables equal the Kafka lake on 50,000 real events (see `docs/azure-run-results.md`).
+- Result: 6 of 6 tables equal the Kafka lake on the 50,000 fake events of the Azure run (see `docs/azure-run-results.md`).
 - Limit: the streaming Capture reader stays in the code and in its local test. It cannot run on serverless. Incremental reading of new archive files is not shown on Azure.
 
 ## 2026-11-05 Wait for a stream by asking `isActive`

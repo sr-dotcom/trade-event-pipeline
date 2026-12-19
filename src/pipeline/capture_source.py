@@ -5,7 +5,7 @@ The archive has no `kafka_time`. `ingest_time` comes from the JSON, so Bronze ge
 Record layout, read from one real Capture file (docs/azure-probe-results.md): SequenceNumber long, Offset string,
 EnqueuedTimeUtc string, SystemProperties map, Properties map, Body bytes (may be null).
 Folder layout: {namespace}/{hub}/{partition}/{yyyy}/{MM}/{dd}/{HH}/{mm}/{ss}.avro. The hour is UTC.
-On 100 real events, SequenceNumber equals the Kafka offset and Offset does not.
+On 100 events in a real Event Hubs, SequenceNumber equals the Kafka offset and Offset does not.
 """
 
 from pyspark.sql.types import BinaryType, LongType, StringType, StructField, StructType

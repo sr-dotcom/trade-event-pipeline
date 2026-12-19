@@ -56,7 +56,7 @@ def _reason(reference):
 
 
 def build_silver(bronze, reference, late_after_seconds=300):
-    # ponytail: reference IDs go into isin(). Use a join if the lists grow beyond a few thousand.
+    # Known limit: reference IDs go into isin(). Use a join if the lists grow beyond a few thousand.
     parsed = bronze.select("value", "ingest_time", "source", "bronze_id", F.from_json("value", SCHEMA).alias("e"))
     parsed = parsed.select("value", "ingest_time", "source", "bronze_id", *[F.col(f"e.{f}").alias(f) for f in FIELDS])
     checked = parsed.withColumn("reason", _reason(reference))

@@ -22,7 +22,7 @@ def fingerprint(df):
 
     Each row gets a hash. We sort the hashes and hash them again, together with the row count.
     """
-    # ponytail: collects all row hashes into one value. Fine for 50,000 rows. Use a different method at millions.
+    # Known limit: collects all row hashes into one value. Fine for 50,000 rows. Use a different method at millions.
     row = F.sha2(
         F.concat_ws("\x1f", *[F.coalesce(F.col(f"`{c}`").cast("string"), F.lit("\x00null")) for c in df.columns]), 256
     )

@@ -1,4 +1,4 @@
-# Creates the Azure resources for the trade-event pipeline (day 5).
+# Creates the Azure resources for the trade-event pipeline.
 # Dry run by default: it prints the commands and creates nothing. Add -Go to create.
 # Sign in first, by hand: az login --tenant <your tenant id>   (this script never signs in)
 [CmdletBinding()]
