@@ -16,9 +16,9 @@ To change the picture, edit `images/architecture.archify.json`. Then build the p
 
 ## The idea
 
-A generator makes fake trade events and injects known faults: duplicates, late events, out-of-order events, bad records and conflicts. The generator also writes a **known answer** file. It lists how many records each table must hold.
+A generator makes fake trade events and injects known faults: duplicates, late events, out-of-order events, bad records and conflicts. The generator also writes a **known answer** file. It lists how many records each table must hold, and the expected state of each trade. It does not cover Gold.
 
-The pipeline runs. A separate script then compares the tables with the known answer files. The script does not use any count that the pipeline made about itself. This is the main check in this project. It is independent of the pipeline code, not of the generator, because the same generator makes the events and the known answer.
+The pipeline runs. A separate script then compares Bronze, Silver, quarantine, duplicates and current state with the known answer files. The script does not use any count that the pipeline made about itself. This is the main check in this project. It is independent of the pipeline code, not of the generator, because the same generator makes the events and the known answer. The script does not read Gold. `tests/test_gold.py` compares the Gold report with an independent calculation instead.
 
 ## Layers
 

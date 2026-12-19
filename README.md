@@ -20,7 +20,7 @@ The full run was on 5 November 2026, on Azure Event Hubs and Azure Databricks.
 | What was tested | Result |
 |---|---|
 | 50,000 fake events through Event Hubs to Databricks | All processed. 0 lost. |
-| The output against the known answer | 10 of 10 checks equal |
+| The output against the known answer | 10 of 10 checks equal. They cover every table except Gold. |
 | A rebuild from the saved archive | 6 of 6 tables equal. Damaged tables can be rebuilt with the same result. |
 | A restart after a pause | It resumed at the right place. No event twice, none missing. |
 | Tests | 185 tests, which also pass on Ubuntu in GitHub Actions (the badge above) |
@@ -50,11 +50,13 @@ Trade feeds are messy. The pipeline is built for four cases:
 - **Event Hubs:** the Azure service that receives a stream of events. **Capture:** an automatic copy of every event saved to storage.
 - **Bronze, Silver, Gold:** three table layers. Bronze is the raw events. Silver is the cleaned events. Gold is the reports.
 - **Quarantine:** the table for bad records, with the reason. **Current state:** the newest version of each trade.
-- **Known answer:** files the generator writes before the run. They say how many records each table must hold.
+- **Known answer:** files the generator writes before the run. They say how many records each table must hold. They do not cover Gold.
 
 ## How it works
 
-A generator makes 50,000 fake trade events and writes the right answer. The events go to Event Hubs, and Capture saves a copy. Databricks reads them into Bronze, then sorts them into Silver, Quarantine and Duplicates. Current state keeps the newest version of each trade, and Gold builds the versioned reports. A separate script compares every table with the known answer. It does not use any count that the pipeline made about itself.
+A generator makes 50,000 fake trade events and writes the right answer. The events go to Event Hubs, and Capture saves a copy. Databricks reads them into Bronze, then sorts them into Silver, Quarantine and Duplicates. Current state keeps the newest version of each trade, and Gold builds the versioned reports. A separate script compares Bronze, Silver, Quarantine, Duplicates and Current state with the known answer. It checks the row counts, the late events, the quarantine reasons, and the version, action and quantity of every trade. It does not use any count that the pipeline made about itself.
+
+The script does not read Gold. A unit test compares the Gold report with an independent calculation on the same 50,000 events. That test runs on a laptop and in GitHub Actions, not on Azure.
 
 ## Built with
 

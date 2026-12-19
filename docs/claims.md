@@ -32,6 +32,7 @@ The generator knows the right answer. The tests compare the pipeline output with
 - The end-to-end run and the comparison script on profile B or on other seeds. Profile B is tested for the generator, Silver, current state and Gold only.
 - Behavior with more than one Kafka partition.
 - Recovery after a crash inside a Delta commit, after a killed process, or on serverless. Only a failed micro-batch before the commit is tested.
+- The Gold report of the Azure run against an independent calculation. The compare script does not read Gold. `tests/test_gold.py` does this check on the same 50,000 events, on a laptop and in GitHub Actions. R5 shows only that two lakes give the same latest report.
 - Any result on real data.
 - macOS. Ubuntu CI passes. The 50,000-event run and the comparison ran on Windows only.
 

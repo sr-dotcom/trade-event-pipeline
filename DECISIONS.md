@@ -251,4 +251,4 @@ One entry per decision: date, choice, why.
 - Why: Gold is append-only. A published version is never rewritten, even if later events show it was incomplete. That is the rule for reports that people may already have read.
 - Evidence: the 50,000 events on Azure came in two halves and gave 3 versions. The same split on a laptop gave the same 3 versions. The latest version equals the single run in both cases.
 - Test: `tests/test_gold_split_run.py` (characterization test, green at the first run).
-- Limit: the count of versions depends on how the events are split into runs. Only the latest version is compared with the known answer.
+- Limit: the count of versions depends on how the events are split into runs. A comparison of two lakes uses the latest version only. The known answer does not cover Gold.

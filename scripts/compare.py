@@ -1,7 +1,8 @@
 """Compare the pipeline tables with the generator's known answer. Exit code 1 on any difference.
 
-The known answer is a file the generator wrote before the pipeline ran. The script reads that file and the Delta tables.
-It does not use any count that the pipeline made about itself.
+The known answer is a file the generator wrote before the pipeline ran. The script reads that file and five Delta tables:
+bronze, silver, quarantine, duplicates and current_state. It does not use any count that the pipeline made about itself.
+It does not read gold_report. tests/test_gold.py compares that table with an independent calculation.
 
 Run: python -m scripts.compare --known data/generated/A --lake data/lake
 """
