@@ -1,6 +1,6 @@
 # Azure full-run results
 
-This page records the full run: 50,000 fake events through Event Hubs, Bronze, Silver, current state and Gold on Databricks serverless compute. Date: 2026-11-05. The first small run is on [the probe page](azure-probe-results.md).
+This page records the full run: 50,000 synthetic events through Event Hubs, Bronze, Silver, current state and Gold on Databricks serverless compute. Date: 2026-11-05. The first small run is on [the probe page](azure-probe-results.md).
 
 The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generator wrote the known answer before the run. The results below were copied from the notebook and shortened. They hold no secret and no account identifier.
 
@@ -23,6 +23,8 @@ The run used [`notebooks/azure_run.py`](../notebooks/azure_run.py). The generato
 | R5 | PASS (50,000 events in the archive, 6 of 6 tables the same) | A lake rebuilt from the Capture archive equals the Kafka lake. Bronze is compared on the columns both sources have. Gold is compared on its latest version. |
 
 The checkpoint on storage lists six micro-batches. Their end offsets on partition 0 are 10,000, 20,000, 25,000, 35,000, 45,000 and 50,000. This shows two things. The limit of 10,000 events per batch worked. The run after the pause started at 25,000, where the first run ended.
+
+The 50,000 events include 463 trades whose versions arrive out of order (`version_inversion_trades` in the generator's output). R4 found 0 current-state mismatches, so every one of them ended on its newest version.
 
 ## What went wrong
 
