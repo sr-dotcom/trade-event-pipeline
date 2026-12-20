@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "dataflow",
   "meta": {
-    "title": "Trade-event pipeline: messy events in, proven result out",
+    "title": "Trade Event Pipeline: from raw events to reconciled data",
     "quality_profile": "showcase",
     "viewBox": [
       1076,
@@ -11,69 +11,69 @@
     "animation": "trace",
     "views": [
       {
-        "id": "messy",
-        "label": "1. Messy events arrive",
+        "id": "arrival",
+        "label": "1. Events arrive",
         "focus": [
           "generator",
           "hub"
         ],
-        "note": "50,000 fake events, some late, repeated, corrected or bad. The animation shows the design."
+        "note": "50,000 synthetic events, some late, repeated or invalid. The animation shows the design."
       },
       {
         "id": "delivered",
-        "label": "2. Delivered and archived",
+        "label": "2. Delivery and archive",
         "focus": [
           "hub",
           "capture",
           "bronze"
         ],
-        "note": "Event Hubs delivers every event. Capture also saves each one to storage."
+        "note": "Event Hubs delivers every event, and Capture archives each one in storage."
       },
       {
         "id": "cleaned",
-        "label": "3. Cleaned and sorted",
+        "label": "3. Validation",
         "focus": [
           "bronze",
           "silver",
           "quarantine",
           "duplicates"
         ],
-        "note": "Good records go to Silver. Bad ones are kept with a reason. Repeats are set aside."
+        "note": "Valid records go to Silver. Invalid ones are quarantined with a reason. Repeats are listed."
       },
       {
         "id": "reports",
-        "label": "4. Reports with history",
+        "label": "4. Versioned reports",
         "focus": [
           "silver",
-          "state",
           "gold"
         ],
-        "note": "A late event makes a new numbered report version. Old versions never change."
+        "note": "Changed numbers create a new report version. Earlier versions never change."
       },
       {
         "id": "proof",
-        "label": "5. Proven, not claimed",
+        "label": "5. Reconciliation",
         "focus": [
+          "silver",
           "state",
           "compare",
           "capture",
           "bronze"
         ],
-        "note": "The checks match an answer written before the run. They skip Gold. A rebuild is equal too."
+        "note": "All 10 checks match the expected results. The rebuild matches too. A unit test covers Gold."
       }
     ],
     "subtitle": "Azure Event Hubs, Databricks, PySpark and Delta Lake. By Naga Sathwik Reddy Gona.",
     "legend": {
       "entries": {
         "security": {
-          "label": "bad records"
+          "label": "invalid records"
         }
       }
     }
   },
   "stages": [
     {
-      "label": "Fake data"
+      "label": "Synthetic data"
     },
     {
       "label": "Event Hubs"
@@ -82,10 +82,10 @@
       "label": "Bronze"
     },
     {
-      "label": "Clean tables"
+      "label": "Validated tables"
     },
     {
-      "label": "Reports and check"
+      "label": "Reports and checks"
     }
   ],
   "nodes": [
@@ -93,7 +93,7 @@
       "id": "generator",
       "type": "backend",
       "label": "Generator",
-      "sublabel": "PASS · local run",
+      "sublabel": "synthetic events",
       "stage": 0,
       "row": 1,
       "width": 126
@@ -102,7 +102,7 @@
       "id": "hub",
       "type": "messagebus",
       "label": "Event Hubs",
-      "sublabel": "PASS · 1 partition",
+      "sublabel": "Kafka endpoint",
       "stage": 1,
       "row": 1,
       "width": 126
@@ -111,7 +111,7 @@
       "id": "capture",
       "type": "cloud",
       "label": "Capture archive",
-      "sublabel": "PASS · Avro on ADLS",
+      "sublabel": "Avro files on ADLS",
       "stage": 1,
       "row": 3,
       "width": 126
@@ -120,18 +120,18 @@
       "id": "bronze",
       "type": "database",
       "label": "Bronze",
-      "sublabel": "PASS · 6 batches",
+      "sublabel": "all raw events",
       "stage": 2,
       "row": 1,
       "height": 140,
       "yOffset": -41,
-      "width": 126
+      "width": 110
     },
     {
       "id": "silver",
       "type": "database",
       "label": "Silver",
-      "sublabel": "PASS · 48,630 valid",
+      "sublabel": "valid events",
       "stage": 3,
       "row": 0,
       "width": 126
@@ -140,7 +140,7 @@
       "id": "quarantine",
       "type": "security",
       "label": "Quarantine",
-      "sublabel": "PASS · 920 + reason",
+      "sublabel": "invalid + reason",
       "stage": 3,
       "row": 1,
       "width": 126
@@ -149,7 +149,7 @@
       "id": "duplicates",
       "type": "database",
       "label": "Duplicates",
-      "sublabel": "PASS · 450 repeats",
+      "sublabel": "repeated events",
       "stage": 3,
       "row": 2,
       "width": 126
@@ -158,7 +158,7 @@
       "id": "state",
       "type": "database",
       "label": "Current state",
-      "sublabel": "PASS · latest wins",
+      "sublabel": "newest versions",
       "stage": 4,
       "row": 0,
       "width": 126
@@ -167,7 +167,7 @@
       "id": "gold",
       "type": "database",
       "label": "Gold",
-      "sublabel": "PASS · append-only",
+      "sublabel": "versioned reports",
       "stage": 4,
       "row": 1,
       "width": 126
@@ -175,8 +175,8 @@
     {
       "id": "compare",
       "type": "external",
-      "label": "Compare script",
-      "sublabel": "PASS · 10 of 10",
+      "label": "Reconciliation",
+      "sublabel": "10 of 10 checks",
       "stage": 4,
       "row": 3,
       "width": 126
@@ -228,10 +228,10 @@
     {
       "from": "bronze",
       "to": "quarantine",
-      "label": "bad",
+      "label": "reject",
       "variant": "security",
       "route": "straight",
-      "labelDx": 22
+      "labelDx": 25
     },
     {
       "from": "bronze",
@@ -247,12 +247,10 @@
       "route": "straight"
     },
     {
-      "from": "state",
+      "from": "silver",
       "to": "gold",
       "label": "report",
-      "variant": "emphasis",
-      "route": "straight",
-      "labelDy": 24
+      "variant": "emphasis"
     },
     {
       "from": "state",
@@ -270,29 +268,29 @@
   "cards": [
     {
       "dot": "emerald",
-      "title": "What it proved",
+      "title": "Results",
       "items": [
-        "10 of 10 checks match the answer",
-        "Archive rebuild: 6 of 6 equal",
-        "A restart: no duplicates, no gaps"
+        "All 10 reconciliation checks passed",
+        "All 6 tables rebuilt from the archive",
+        "Restart without loss or repeats"
       ]
     },
     {
       "dot": "cyan",
-      "title": "What it cost",
+      "title": "Cost",
       "items": [
-        "$7 for two Azure runs, $10 in all",
-        "The budget was $40",
-        "Azure resources deleted each time"
+        "About $10 for the whole project",
+        "PowerShell setup and teardown",
+        "Azure resources deleted after use"
       ]
     },
     {
       "dot": "amber",
-      "title": "What is not proven",
+      "title": "Scope and limits",
       "items": [
-        "Self-made test and answer key",
-        "Fake data, one partition",
-        "Not real time, no security test"
+        "Synthetic data and expected results",
+        "50,000 events, one partition",
+        "Small batches, not real time"
       ]
     }
   ]

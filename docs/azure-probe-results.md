@@ -1,6 +1,6 @@
 # Azure probe results
 
-This page records the first run of the pipeline code on real Azure services. The probe is small: 100 events and four checks. It is not the full 50,000-event run. Dates are 2026-11-05. The data is fake.
+This page records the first run of the pipeline code on real Azure services. The probe is small: 100 events and four checks. It is not the full 50,000-event run. Dates are 2026-11-05. The data is synthetic.
 
 The probe ran the notebook [`notebooks/azure_probe.py`](../notebooks/azure_probe.py) on Databricks serverless compute. The output below was copied from the notebook. It holds no secret and no account identifier.
 

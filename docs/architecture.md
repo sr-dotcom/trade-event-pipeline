@@ -2,21 +2,21 @@
 
 This page explains how the pipeline is built and why. For commands, see the [guide](guide.md).
 
-![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates, then Current state. Current state feeds the Gold report and the Compare script. The Capture archive feeds a batch rebuild of Bronze. Every box is marked PASS. Three cards list what it proved, what it cost and what is not proven.](images/architecture.png)
+![Data flow: Generator to Event Hubs to Bronze, then Silver, Quarantine and Duplicates. Silver feeds Current state and the Gold report, and the reconciliation script checks Current state. The Capture archive feeds a batch rebuild of Bronze. Three cards list the results, the cost, and the scope and limits.](images/architecture.png)
 
 How to read the picture:
 
-- Each box says PASS. PASS means the 50,000-event run on Azure (2026-11-05) showed the box working. The Generator is the exception: it ran on a laptop. For Gold, PASS means that the run published three numbered versions and that the rebuild gave the same latest report. The numbers in Gold were not checked against an independent answer on Azure. See [the run results](azure-run-results.md).
+- The line in each box says what the box holds or does. The 50,000-event run (2026-11-05) showed every box working: the Generator on a laptop, and everything after it on Azure. The run published three numbered Gold versions, and the rebuild gave the same latest report. The numbers in Gold were not checked against an independent answer on Azure. See [the run results](azure-run-results.md).
 - The dashed purple line is the rebuild. It reads the Capture archive in one batch and builds a new lake. Its tables equal the Kafka lake: Bronze on the columns that both sources have, Gold on its latest version.
-- The three cards under the diagram say what it proved, what it cost and what is not proven.
+- The three cards under the diagram list the results, the cost, and the scope and limits.
 - The animation in the [interactive walkthrough](https://sr-dotcom.github.io/trade-event-pipeline/) shows the design. The numbers come from the real run, not from live data.
-- The arrow into the Compare script starts at Current state. The script also reads Bronze, Silver, Quarantine and Duplicates. It does not read Gold.
+- The arrow into the reconciliation script (`scripts/compare.py`) starts at Current state. The script also reads Bronze, Silver, Quarantine and Duplicates. It does not read Gold.
 
 To change the picture, edit `images/architecture.archify.json`. Then build the page with the Archify tool: `node bin/archify.mjs deliver dataflow docs/images/architecture.archify.json docs/index.html --quality showcase`. Archify 2.16.0 made this page. The tool cannot set the page title or a link, so both are edits by hand in `docs/index.html`: the `<title>` line, and the link to this repository at the end of the `subtitle` line. Set them again after each build. The PNG is a screenshot of the page without its buttons.
 
 ## The idea
 
-A generator makes fake trade events and injects known faults: duplicates, late events, out-of-order events, bad records and conflicts. The generator also writes a **known answer** file. It lists how many records each table must hold, and the expected state of each trade. It does not cover Gold.
+A generator creates synthetic trade events and injects known faults: duplicates, late events, out-of-order events, bad records and conflicts. The generator also writes a **known answer** file. It lists how many records each table must hold, and the expected state of each trade. It does not cover Gold.
 
 The pipeline runs. A separate script then compares Bronze, Silver, quarantine, duplicates and current state with the known answer files. The script does not use any count that the pipeline made about itself. This is the main check in this project. It is independent of the pipeline code, not of the generator, because the same generator makes the events and the known answer. The script does not read Gold. `tests/test_gold.py` compares the Gold report with an independent calculation instead.
 
@@ -64,8 +64,8 @@ Every Bronze row ends in exactly one of Silver, Quarantine or Duplicates. The co
 | Source | Status |
 |---|---|
 | A folder of NDJSON files | Used for the local run. Tested. |
-| Event Hubs through the Kafka endpoint | Tested with fake stand-ins, then on Azure: 100 events in one batch (the probe), and 50,000 events as a stream with a checkpoint (the full run, R2 and R3). |
-| Event Hubs Capture archive (Avro) | Tested on a fake archive, then on Azure: one real file, whose 100 rows matched the Kafka rows (the probe), and a rebuild of all six tables from the archive of 50,000 events (the full run, R5). |
+| Event Hubs through the Kafka endpoint | Tested with stand-ins, then on Azure: 100 events in one batch (the probe), and 50,000 events as a stream with a checkpoint (the full run, R2 and R3). |
+| Event Hubs Capture archive (Avro) | Tested on a synthetic archive, then on Azure: one real file, whose 100 rows matched the Kafka rows (the probe), and a rebuild of all six tables from the archive of 50,000 events (the full run, R5). |
 
 ## Rebuild
 

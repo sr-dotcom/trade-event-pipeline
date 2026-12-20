@@ -38,7 +38,7 @@ Contents: [Tutorial](#tutorial-run-the-pipeline-on-your-laptop), [How-to guides]
 
 ## Tutorial: run the pipeline on your laptop
 
-You will make 50,000 fake events, run the pipeline, and check the result against the known answer. This takes about 10 minutes the first time.
+You will create 50,000 synthetic events, run the pipeline, and check the result against the known answer. This takes about 10 minutes the first time.
 
 ### Before you start
 
@@ -101,7 +101,7 @@ Spark on Windows needs two Hadoop files. See the [FAILURES.md](../FAILURES.md) e
    .venv/bin/python -m pip install -r requirements.txt
    ```
 
-5. Make the fake events.
+5. Create the synthetic events.
 
    **Windows (PowerShell):**
 
@@ -432,7 +432,7 @@ To delete only Event Hubs at the end of a session, run `.\infra\teardown.ps1 -Ev
 | `scripts/` | The comparison, the leak scan, and the redaction tool. |
 | `config/faults.toml` | Fault rates and the data profiles A and B. |
 | `config/pipeline.toml` | Settings for the Gold report. |
-| `data/reference/` | Reference lists: books, counterparties, currencies, instruments. All fake. |
+| `data/reference/` | Reference lists: books, counterparties, currencies, instruments. All synthetic. |
 | `infra/` | Azure setup and teardown scripts. |
 | `notebooks/` | The Databricks notebooks: the Azure probe and the full run (both ran). |
 | `tests/` | The tests. They compare output with the generator's known answer. |
@@ -499,7 +499,7 @@ The [architecture page](architecture.md#layers) lists the columns of each table.
 
 ## Why it works this way
 
-- **Fake data and a known answer.** Real data has no answer key. With a generator, the right result is known before the pipeline runs. The trade-off: the faults are assumptions, so the results prove the logic, not the real world.
+- **Synthetic data and a known answer.** Real data has no answer key. With a generator, the right result is known before the pipeline runs. The trade-off: the faults are assumptions, so the results prove the logic, not the real world.
 - **A check that does not use the pipeline's counts.** `scripts/compare.py` reads the known answer files and every table except Gold. A test drops one event before Bronze: the pipeline's own check says 0 events lost, and the script fails. The trade-off: the known answer comes from the same generator that made the events. The check is independent of the pipeline, not of the generator.
 - **Version order, not arrival order.** In real feeds, a late message can hold an older version. The newest version must win. The trade-off: every trade needs a version number.
 - **Late events are kept.** The pipeline flags them and never drops them. A late event that changes a published report makes a new numbered Gold version. The trade-off: reports can change after publishing, so each version is kept.
