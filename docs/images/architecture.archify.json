@@ -45,7 +45,6 @@
         "label": "4. Versioned reports",
         "focus": [
           "silver",
-          "state",
           "gold"
         ],
         "note": "Changed numbers create a new report version. Earlier versions never change."
