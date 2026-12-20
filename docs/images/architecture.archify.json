@@ -53,6 +53,7 @@
         "id": "proof",
         "label": "5. Reconciliation",
         "focus": [
+          "silver",
           "state",
           "compare",
           "capture",
